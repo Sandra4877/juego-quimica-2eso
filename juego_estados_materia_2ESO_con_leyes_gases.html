@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Misión: estados de la materia</title>
+<style>
+:root{--ink:#183153;--blue:#2563eb;--pale:#eff6ff;--green:#15803d;--red:#b91c1c;--gold:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:linear-gradient(135deg,#dbeafe,#f5f3ff);color:var(--ink);min-height:100vh;padding:20px}
+main{max-width:900px;margin:auto}
+header{text-align:center;padding:16px 10px}
+h1{font-size:clamp(2rem,5vw,3rem);margin:0 0 8px}
+header p{margin:0;color:#475569;font-size:1.05rem}
+.panel{background:white;border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 12px 35px #1e3a8a18;margin:18px 0}
+.topline{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:700}
+.track{height:12px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:14px 0 22px}
+#progress{height:100%;width:0;background:linear-gradient(90deg,#3b82f6,#8b5cf6);transition:width .3s}
+.pill{display:inline-block;background:#dbeafe;color:#1d4ed8;border-radius:99px;padding:6px 12px;font-size:.85rem;font-weight:800}
+h2{margin:12px 0;font-size:1.45rem}
+.question{font-size:1.25rem;font-weight:750;line-height:1.4;margin:18px 0}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:13px 16px;font-weight:750;transition:transform .12s,background .12s}
+button:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}
+.answer{background:#f1f5f9;color:var(--ink);text-align:left;border:2px solid transparent;min-height:58px}
+.answer:hover:not(:disabled){background:#e0e7ff;transform:translateY(-2px)}
+.answer:disabled{cursor:default;opacity:1}
+.answer.correct{border-color:#22c55e;background:#dcfce7}
+.answer.wrong{border-color:#ef4444;background:#fee2e2}
+#feedback{margin-top:16px;padding:14px;border-radius:14px;display:none;line-height:1.45}
+#feedback.good{display:block;background:#dcfce7;color:#14532d}
+#feedback.bad{display:block;background:#fee2e2;color:#7f1d1d}
+.actions{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-top:20px;flex-wrap:wrap}
+.primary{background:var(--blue);color:white}
+.primary:hover{background:#1d4ed8}
+.secondary{background:#e2e8f0;color:var(--ink)}
+#next{display:none;margin-left:auto}
+.visual{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;background:#f8fafc;border-radius:16px;padding:16px;margin:14px 0}
+.state{min-width:115px;text-align:center;padding:12px;border-radius:14px;background:white;border:1px solid #e2e8f0}
+.dots{display:grid;grid-template-columns:repeat(3,12px);gap:6px;justify-content:center;min-height:48px;align-content:center;margin:8px}
+.dot{width:11px;height:11px;background:#3b82f6;border-radius:50%}
+.state small{display:block;color:#64748b}
+.hidden{display:none!important}
+footer{text-align:center;color:#64748b;font-size:.9rem;padding:10px}
+@media(max-width:580px){.answers{grid-template-columns:1fr}.actions{align-items:stretch}.actions button{width:100%}#next{margin:0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="pill">CIENCIAS · 2.º ESO</div>
+  <h1>🧪 Misión: materia</h1>
+  <p>¡Conviértete en explorador/a de los estados de la materia!</p>
+</header>
+
+<section class="panel" id="intro">
+  <h2>🚀 Tu misión</h2>
+  <p>Supera 20 retos sobre los estados <b>sólido, líquido y gaseoso</b> y sus cambios. Lee cada pregunta, elige una respuesta y descubre si has acertado.</p>
+  <div class="visual">
+    <div class="state"><b>🧊 Sólido</b><div class="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div><small>Partículas juntas y ordenadas</small></div>
+    <div class="state"><b>💧 Líquido</b><div class="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div><small>Juntas, pero se deslizan</small></div>
+    <div class="state"><b>💨 Gas</b><div class="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div><small>Separadas y en movimiento</small></div>
+  </div>
+  <p><b>Reglas:</b> cada acierto suma 10 puntos. ¡Intenta conseguir hasta 200 puntos!</p>
+  <button class="primary" id="start">Empezar misión ✨</button>
+</section>
+
+<section class="panel hidden" id="game" aria-live="polite">
+  <div class="topline"><span id="round">Reto 1 de 10</span><span>⭐ Puntos: <span id="score">0</span></span></div>
+  <div class="track"><div id="progress"></div></div>
+  <span class="pill" id="category">ESTADOS</span>
+  <div class="question" id="question"></div>
+  <div id="answers" class="answers"></div>
+  <div id="feedback" role="status"></div>
+  <div class="actions">
+    <button class="secondary" id="quit">Salir</button>
+    <button class="primary" id="next">Siguiente reto →</button>
+  </div>
+</section>
+
+<section class="panel hidden" id="result">
+  <h2 id="resultTitle">¡Misión completada!</h2>
+  <p id="resultText"></p>
+  <div class="visual"><div style="text-align:center"><div style="font-size:3rem" id="medal">🏆</div><b id="finalScore" style="font-size:2rem"></b><div>puntos de 200</div></div></div>
+  <p id="tip"></p>
+  <button class="primary" id="again">Jugar otra vez 🔁</button>
+</section>
+<footer>Hecho para aprender ciencia jugando · 2.º ESO</footer>
+</main>
+<script>
+const questions = [
+ {c:"Estados de la materia",q:"¿Cuál de estas sustancias tiene forma y volumen propios?",a:["El aire","El agua líquida","Una piedra","El vapor de agua"],ok:2,e:"Los sólidos conservan su forma y su volumen."},
+ {c:"Estados de la materia",q:"¿Qué ocurre con las partículas de un gas?",a:["Están muy juntas y ordenadas","Están muy separadas y se mueven libremente","No se mueven","Solo vibran en posiciones fijas"],ok:1,e:"En los gases las partículas están muy separadas y se mueven en todas direcciones."},
+ {c:"Estados de la materia",q:"Un líquido...",a:["Tiene forma propia","No tiene volumen propio","Adopta la forma del recipiente y conserva su volumen","Siempre llena todo el recipiente"],ok:2,e:"Los líquidos fluyen y adoptan la forma del recipiente, pero mantienen su volumen."},
+ {c:"Cambios de estado",q:"El hielo se convierte en agua líquida. ¿Cómo se llama el cambio?",a:["Solidificación","Fusión","Condensación","Sublimación"],ok:1,e:"La fusión es el paso de sólido a líquido, normalmente al absorber energía."},
+ {c:"Cambios de estado",q:"Cuando el agua líquida se transforma en vapor, ocurre la...",a:["Vaporización","Fusión","Solidificación","Deposición"],ok:0,e:"La vaporización es el paso de líquido a gas. Puede ocurrir por evaporación o ebullición."},
+ {c:"Cambios de estado",q:"Las gotas que aparecen por fuera de un vaso muy frío se forman por...",a:["Sublimación","Fusión","Condensación","Vaporización"],ok:2,e:"El vapor de agua del aire se enfría y pasa a líquido: es la condensación."},
+ {c:"Cambios de estado",q:"Cuando el agua se congela y forma hielo, sucede la...",a:["Vaporización","Solidificación","Fusión","Condensación"],ok:1,e:"La solidificación es el paso de líquido a sólido."},
+ {c:"Cambios de estado",q:"La naftalina puede pasar de sólido a gas sin hacerse líquida. Este cambio es...",a:["Condensación","Sublimación","Solidificación","Fusión"],ok:1,e:"La sublimación es el paso directo de sólido a gas."},
+ {c:"Energía y cambios",q:"Para fundir un cubito de hielo, normalmente hay que...",a:["Quitarle energía térmica","Aportarle energía térmica","Eliminar sus partículas","Aumentar su masa"],ok:1,e:"La fusión es un cambio endotérmico: la sustancia absorbe energía térmica."},
+ {c:"Repaso final",q:"¿Qué pareja de cambios son inversos?",a:["Fusión y solidificación","Fusión y vaporización","Condensación y sublimación","Vaporización y fusión"],ok:0,e:"La fusión transforma sólido en líquido; la solidificación hace el proceso inverso."},
+ {c:"Ley de Boyle-Mariotte",q:"Si la temperatura permanece constante y reducimos el volumen de un gas a la mitad, ¿qué ocurre con la presión?",a:["Se reduce a la mitad","Se duplica","No cambia","Se hace cero"],ok:1,e:"A temperatura constante, presión y volumen son inversamente proporcionales."},
+ {c:"Ley de Boyle-Mariotte",q:"¿Qué magnitudes relaciona la ley de Boyle-Mariotte cuando la temperatura no cambia?",a:["Presión y volumen","Volumen y temperatura","Presión y temperatura","Masa y temperatura"],ok:0,e:"Boyle-Mariotte relaciona presión y volumen para una cantidad fija de gas a temperatura constante."},
+ {c:"Ley de Boyle-Mariotte",q:"Al apretar el émbolo de una jeringuilla tapada, sin dejar salir el aire, el aire...",a:["Aumenta su volumen","Disminuye su presión","Disminuye su volumen y aumenta su presión","No cambia"],ok:2,e:"Al comprimir el gas, su volumen disminuye y su presión aumenta."},
+ {c:"Ley de Charles",q:"Si calentamos un gas a presión constante, ¿qué sucede con su volumen?",a:["Aumenta","Disminuye","Permanece igual","Desaparece"],ok:0,e:"A presión constante, el volumen aumenta al aumentar la temperatura absoluta."},
+ {c:"Ley de Charles",q:"¿Qué magnitudes relaciona la ley de Charles a presión constante?",a:["Presión y volumen","Volumen y temperatura","Presión y masa","Densidad y presión"],ok:1,e:"La ley de Charles relaciona el volumen y la temperatura cuando la presión permanece constante."},
+ {c:"Ley de Charles",q:"Un globo flexible se calienta suavemente y la presión exterior se mantiene constante. ¿Qué le ocurre?",a:["Su volumen aumenta","Su volumen disminuye","Su volumen no puede cambiar","Se convierte en líquido"],ok:0,e:"Al aumentar la temperatura, el gas se expande y aumenta el volumen del globo."},
+ {c:"Ley de Gay-Lussac",q:"Si calentamos un gas dentro de un recipiente rígido y cerrado, ¿qué ocurre con su presión?",a:["Disminuye","Aumenta","Permanece constante","Se transforma en volumen"],ok:1,e:"A volumen constante, la presión aumenta al aumentar la temperatura absoluta."},
+ {c:"Ley de Gay-Lussac",q:"¿Qué magnitudes relaciona la ley de Gay-Lussac cuando el volumen es constante?",a:["Presión y temperatura","Volumen y temperatura","Presión y volumen","Masa y volumen"],ok:0,e:"Gay-Lussac relaciona presión y temperatura cuando el volumen no cambia."},
+ {c:"Ley de Gay-Lussac",q:"¿Por qué no debemos dejar un aerosol cerca de una fuente de calor?",a:["Porque el recipiente se encoge","Porque puede aumentar la presión interior","Porque el gas pierde su masa","Porque la temperatura baja"],ok:1,e:"En un recipiente rígido, al calentarse el gas aumenta su presión y el aerosol puede resultar peligroso."},
+ {c:"Repaso de las tres leyes",q:"¿Qué condiciones corresponden correctamente a cada ley?",a:["Boyle: T constante; Charles: P constante; Gay-Lussac: V constante","Boyle: P constante; Charles: V constante; Gay-Lussac: T constante","Las tres necesitan volumen constante","Las tres necesitan presión constante"],ok:0,e:"Boyle-Mariotte: temperatura constante. Charles: presión constante. Gay-Lussac: volumen constante."}
+];
+let order=[], index=0, score=0, locked=false;
+const $=id=>document.getElementById(id);
+function shuffle(arr){return [...arr].sort(()=>Math.random()-.5)}
+function begin(){
+ order=shuffle(questions);index=0;score=0;
+ $("intro").classList.add("hidden");$("result").classList.add("hidden");$("game").classList.remove("hidden");
+ showQuestion();
+}
+function showQuestion(){
+ locked=false;const item=order[index];
+ $("round").textContent=`Reto ${index+1} de ${order.length}`;
+ $("score").textContent=score;$("progress").style.width=`${index/order.length*100}%`;
+ $("category").textContent=item.c;$("question").textContent=item.q;
+ $("feedback").className="";$("feedback").textContent="";$("feedback").style.display="none";
+ $("next").style.display="none";$("answers").innerHTML="";
+ const choices=item.a.map((text,original)=>({text,original}));
+ shuffle(choices).forEach(choice=>{
+   const b=document.createElement("button");b.className="answer";b.textContent=choice.text;
+   b.addEventListener("click",()=>choose(choice.original,b));$("answers").appendChild(b);
+ });
+}
+function choose(answer,button){
+ if(locked)return;locked=true;const item=order[index];const buttons=[...$("answers").children];
+ buttons.forEach(b=>b.disabled=true);
+ const correct=answer===item.ok;
+ if(correct){score+=10;button.classList.add("correct");$("feedback").className="good";$("feedback").textContent="¡Correcto! 🎉 "+item.e;}
+ else{button.classList.add("wrong");buttons.forEach(b=>{if(b.textContent===item.a[item.ok])b.classList.add("correct")});$("feedback").className="bad";$("feedback").textContent="¡Casi! La respuesta correcta es «"+item.a[item.ok]+"». "+item.e;}
+ $("feedback").style.display="block";$("score").textContent=score;$("next").style.display="inline-block";
+ $("next").textContent=index===order.length-1?"Ver resultado 🏁":"Siguiente reto →";
+}
+function finish(){
+ $("game").classList.add("hidden");$("result").classList.remove("hidden");
+ $("progress").style.width="100%";$("finalScore").textContent=score;
+ if(score===200){$("resultTitle").textContent="¡Misión perfecta!";$("medal").textContent="🥇";$("resultText").textContent="¡Has conseguido todos los puntos! Dominas los estados y sus cambios.";$("tip").textContent="Reto extra: intenta explicar con tus propias palabras por qué se empaña un espejo después de una ducha.";}
+ else if(score>=140){$("resultTitle").textContent="¡Muy buen trabajo!";$("medal").textContent="🏅";$("resultText").textContent="Tienes una buena base. Repasa las explicaciones de las preguntas que has fallado.";$("tip").textContent="Consejo: recuerda qué cambios absorben energía y cuáles la liberan.";}
+ else{$("resultTitle").textContent="¡Sigue investigando!";$("medal").textContent="🔬";$("resultText").textContent="Cada intento te ayuda a aprender. Vuelve a jugar y fíjate en las explicaciones.";$("tip").textContent="Pista: estudia primero las diferencias entre sólido, líquido y gas, y después sus cambios.";}
+}
+$("start").addEventListener("click",begin);
+$("next").addEventListener("click",()=>{if(index<order.length-1){index++;showQuestion()}else finish()});
+$("again").addEventListener("click",begin);
+$("quit").addEventListener("click",()=>{$("game").classList.add("hidden");$("intro").classList.remove("hidden")});
+</script>
+</body>
+</html>
